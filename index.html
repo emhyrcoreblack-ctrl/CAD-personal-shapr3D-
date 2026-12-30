@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0e0f12">
+<title>CAD Personal · Boceto 2D y modelado 3D</title>
+<meta name="description" content="CAD personal ligero para bocetos 2D y modelado 3D con OpenCascade. Funciona sin instalación y guarda los proyectos en el dispositivo.">
+<link rel="stylesheet" href="css/styles.css?v=116">
+</head>
+<body>
+<div id="app">
+<section id="home" class="screen on">
+  <aside class="side">
+    <div class="brand"><div class="brand-mark">CP</div><div><b>CAD Personal</b><small>Boceto 2D</small></div></div>
+    <button class="nav on" data-nav="recent"><span class="ic">◷</span>Recientes</button>
+    <button class="nav" data-nav="projects"><span class="ic">▦</span>Proyectos</button>
+    <button class="nav" data-nav="templates"><span class="ic">◇</span>Plantillas</button>
+    <div class="grow"></div>
+    <button class="nav" data-nav="learn"><span class="ic">?</span>Aprender</button>
+    <button class="nav" data-nav="settings"><span class="ic">⚙</span>Ajustes</button>
+    <div class="side-foot"><div class="me"><div class="me-av">TÚ</div><div><b>Uso personal</b><small>Guardado local</small></div></div></div>
+  </aside>
+  <main class="home-main">
+    <div class="home-top">
+      <div class="search"><span>⌕</span><input id="search" placeholder="Buscar proyectos..."></div>
+      <div class="flex"></div>
+      <button class="btn" id="import">↑ <span>Importar</span></button>
+      <button class="btn pri" id="create">＋ <span>Nuevo proyecto</span></button>
+    </div>
+    <div class="home-body">
+      <div class="head"><h1 id="title">Recientes</h1><span id="count">0 proyectos</span></div>
+      <div class="grid" id="grid"></div>
+      <div id="settings" style="display:none"></div>
+      <div id="learn" style="display:none"><p class="lrn-intro">Guía rápida de CAD Personal. Toca un tema para abrirlo.</p><details class="lrn" open><summary>Primeros pasos</summary><ul><li><b>Crear:</b> pulsa ＋ y ponle nombre, o elige una plantilla en la pantalla vacía.</li><li><b>Mover la vista:</b> 1 dedo orbita, 2 dedos hacen zoom y desplazan.</li><li><b>Cubo de vistas</b> (arriba a la derecha): toca una cara o una esquina para ir a esa vista. Doble toque: vista predeterminada.</li><li><b>Dibujar:</b> doble toque sobre la rejilla, o menú <i>Boceto</i> y elige un plano.</li><li><b>Deshacer / rehacer</b> abajo a la izquierda. En teclado: Ctrl+Z, Supr para borrar y Esc para soltar la selección.</li></ul></details>
+<details class="lrn"><summary>Cursor de precisión</summary><ul><li>Mantén el dedo quieto (1.5 s por defecto) y aparece una cruz sobre el dedo, para ver lo que dibujas.</li><li>Con herramientas de arrastre: suelta para fijar el inicio (punto verde), toca de nuevo y arrastra para dibujar.</li><li>Con herramientas de toque (spline, arco 3 puntos, filete, chaflán…): suelta y se aplica en la cruz.</li><li>El punto amarillo es el imán: extremos, centros, puntos medios y cuadrantes.</li><li>Distancia al dedo y tiempo de pulsación se cambian en <i>Ajustes</i>.</li></ul></details>
+<details class="lrn"><summary>Herramientas de dibujo</summary><ul><li><b>Línea:</b> arrastra; se ajusta a horizontal o vertical.</li><li><b>Arco:</b> arrastra de extremo a extremo y curva con el punto central. <b>Arco tangente:</b> empieza en el extremo de una línea o arco.</li><li><b>Círculo, Rectángulo, Elipse, Polígono, Ranura:</b> arrastra desde una esquina o desde el centro; hay variantes por diámetro, por ejes y desde el centro.</li><li><b>Polígono inscrito:</b> sus vértices tocan un círculo de referencia; la cota es R, del centro a un vértice. <b>Polígono circunscrito:</b> sus lados tocan el círculo; la cota es A (apotema), del centro al punto medio de un lado. Con el polígono seleccionado, <i>Propiedades</i> permite editar R, A, lado, lados y giro.</li><li><b>Arco, Círculo y Rectángulo de 3 puntos:</b> toca los puntos; verás la forma en vivo con el cursor.</li><li><b>Spline y Spline de control:</b> toca puntos y toca el primero para cerrar.</li><li><b>Texto:</b> toca donde va y escribe; se convierte en perfil para extruir.</li></ul></details>
+<details class="lrn"><summary>Editar un boceto</summary><ul><li><b>Recortar</b> y <b>Extender</b> ajustan líneas y arcos contra otras formas.</li><li><b>Filete</b> y <b>Chaflán:</b> toca una esquina y escribe el radio o la distancia en la calculadora. En un rectángulo, tocar el borde afecta las cuatro esquinas.</li><li><b>Equidistancia:</b> toca un trazo y aparece la copia a 0.5 cm con una flecha. Toca la flecha para pasarla al otro lado y toca la etiqueta para escribir la distancia.</li><li><b>Espejo, Patrón, Mover/Girar y Escalar</b> trabajan sobre la forma seleccionada o sobre todo el boceto.</li><li><b>Proyectar:</b> toca un cuerpo para copiar su contorno al boceto.</li><li><b>Construcción:</b> convierte una forma en guía que no se extruye.</li></ul></details>
+<details class="lrn"><summary>Cotas y restricciones</summary><ul><li><b>Cota:</b> toca una forma, o dos puntos para medir su distancia. Toca el número para editarlo con la calculadora.</li><li>La calculadora acepta unidades (mm, cm, m, deg), paréntesis y operaciones.</li><li>El candado de la cota la bloquea para que no se mueva al arrastrar.</li><li><b>Restricciones:</b> Paralela, Perpendicular, Tangente, Coincidente, Punto medio, Concéntrico, Horizontal/Vertical, Igual, Simetría y Bloquear. Toca una insignia para quitarla.</li><li><b>Auto-restricciones</b> las crea sola al dibujar; se apagan en <i>Ajustes</i>.</li></ul></details>
+<details class="lrn"><summary>Exportar y respaldar</summary><ul><li><b>STL:</b> para impresión 3D, en milímetros. <b>OBJ</b> y <b>GLB:</b> para render, Blender o la web.</li><li><b>Proyecto JSON</b> guarda el diseño completo, y <b>PNG</b> la imagen de la vista actual.</li><li>La calidad de las curvas se elige en <i>Ajustes</i>.</li><li>Todo se guarda en este dispositivo. En <i>Ajustes</i> puedes exportar una copia de todos tus proyectos.</li></ul></details></div>
+      <div class="empty" id="empty">
+        <div class="bubble">＋</div>
+        <h2>Crea tu primer diseño</h2>
+        <p>Empieza con un boceto 2D vacío.</p>
+        <div class="tpls">
+          <button class="tpl" data-tpl="blank">Espacio vacío</button>
+        </div>
+      </div>
+    </div>
+  </main>
+</section>
+
+<section id="editor" class="screen">
+
+  
+
+  <canvas id="cvb"></canvas>
+  <canvas id="gl"></canvas>
+  <canvas id="cv"></canvas>
+  <canvas id="cube"></canvas>
+  <div id="stat"></div><div id="tpill"></div>
+
+<!-- Shapr3D Clean Unified Interface Overlay -->
+  <div id="shapr-ui">
+    <!-- Top Header Bar -->
+    <header id="shapr-header">
+      <div class="hdr-left">
+        <button class="shapr-icon-btn" id="bHome" title="Inicio"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></button>
+        <div class="shapr-tabs">
+          <button class="shapr-tab on" id="tabModeling"><svg viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg><span>Modeling</span></button>
+          <button class="shapr-tab" id="tabItems"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M3 9h18M3 15h18"/></svg><span>Items</span></button>
+        </div>
+      </div>
+      <div class="hdr-center">
+        <input class="shapr-pname" id="pname" value="Sin título">
+      </div>
+      <div class="hdr-right">
+        <button class="shapr-icon-btn" id="bExport" title="Exportar"><svg viewBox="0 0 24 24"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg></button>
+      </div>
+    </header>
+
+    <!-- Left Rail -->
+    <div class="shapr-left">
+      <div class="shapr-top-group">
+        <div class="shapr-rail">
+          <button class="shapr-btn" data-r="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg><span>Search</span></button>
+          <button class="shapr-btn" data-r="sketch"><svg viewBox="0 0 24 24"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/></svg><span>Sketch</span></button>
+          <button class="shapr-btn" data-r="add"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8"/></svg><span>Add</span></button>
+          <button class="shapr-btn dev" data-r="transform"><svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg><span>Transform</span></button>
+          <button class="shapr-btn" data-r="tools" id="btnShaprTools"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>Tools</span></button>
+        </div>
+      </div>
+      <div class="shapr-bottom-rail">
+        <button class="shapr-btn-sm dev" data-r="section"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="12" x2="21" y2="12"/></svg><span>Section View</span><small id="secStat">Off</small></button>
+        <button class="shapr-btn-sm dev" data-r="measure"><svg viewBox="0 0 24 24"><path d="M2 12h20M7 8v8M12 10v4M17 8v8"/></svg><span>Measure</span></button>
+        <div class="shapr-undo-row">
+          <button class="shapr-icon-btn" id="bUndo" title="Deshacer"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg></button>
+          <button class="shapr-icon-btn" id="bRedo" title="Rehacer"><svg viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M4 20v-7a4 4 0 0 1 4-4h12"/></svg></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tools Flyout List (Shapr3D Layout) -->
+    <div id="shapr-tools-carousel"></div>
+
+    <!-- Active Tool Top Pill -->
+    <div id="shapr-tool-pill"><span id="shaprPillTitle">Extrude</span><span class="arr">▾</span></div>
+
+    <!-- Opciones de la herramienta activa -->
+    <div id="exCard"></div>
+
+
+    <!-- Bottom Stats Bar -->
+    <div id="shapr-stat-bar"></div>
+  </div>
+
+  
+  
+  
+
+  <nav id="menu">
+    <button class="mi" data-m="sketch"><span class="ci"><svg viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19l-4 1z"/><path d="M14 7l3 3"/></svg></span>Boceto</button>
+    <button class="mi" data-m="tools"><span class="ci"><svg viewBox="0 0 24 24"><path d="M14 6l4 4-8 8-4-4zM15 5l2-2 4 4-2 2"/><path d="M4 20l2-2"/></svg></span>Herramientas</button>
+    <button class="mi" data-m="del"><span class="ci"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg></span>Eliminar</button>
+  </nav>
+
+  <div id="skbar"></div><div id="skrow"></div><div id="calc"></div>
+  <div id="ctx"></div>
+  <div class="pop" id="pop"></div>
+
+  <button id="bHelp" hidden aria-hidden="true"></button><button id="bLayers" hidden aria-hidden="true"></button>
+  <aside id="items">
+    <div class="ih"><span>Todos los elementos ▾</span><button id="iClose">✕</button></div>
+    <div class="ilist" id="ilist"></div>
+  </aside>
+
+  <div id="card"></div>
+  <div id="hint2"></div>
+
+  
+  <div class="fl br">
+    <button class="rb" id="bWire" title="Alambre"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12L4 7.5M12 12v9"/></svg></button>
+    <button class="rb on" id="bSnap" title="Imán"><svg viewBox="0 0 24 24"><path d="M6 4v8a6 6 0 0 0 12 0V4h-4v8a2 2 0 0 1-4 0V4z"/></svg></button>
+    <button class="rb" id="bGrid" title="Rejilla"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16"/><path d="M4 12h16M12 4v16"/></svg></button>
+    <button class="rb" id="bLock" title="Bloquear giro"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button>
+  </div>
+</section>
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="undobar" id="undobar"><span id="undoTxt"></span><button id="undoBtn">Deshacer</button></div>
+<div class="modal-bg" id="pmenuBg">
+  <div class="sheet" role="dialog">
+    <div class="sheet-h">
+      <div class="sheet-t"><b id="pmenuTitle">Proyecto</b><small id="pmenuSub">Elige una acción</small></div>
+      <button class="sheet-x" id="pmenuCancel" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="sheet-l">
+      <button class="prow" id="pmenuOpen"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span>Abrir proyecto</span></button>
+      <button class="prow" id="pmenuRename"><svg viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19l-4 1z"/></svg><span>Renombrar</span></button>
+      <button class="prow" id="pmenuDup"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><span>Duplicar</span></button>
+      <div class="prow-sep"></div>
+      <button class="prow danger" id="pmenuDel"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg><span>Eliminar</span></button>
+    </div>
+  </div>
+</div>
+<div class="modal-bg" id="modalBg"><div class="modal">
+  <h3 id="mTitle">Nuevo proyecto</h3><p id="mText">Asigna un nombre a tu diseño.</p>
+  <input id="mInput" placeholder="Sin título">
+  <div class="macts"><button class="btn" id="mCancel">Cancelar</button><button class="btn pri" id="mOk">Crear</button></div>
+</div></div>
+<input type="file" id="file" accept=".json,application/json" hidden>
+
+<script src="js/01-core.js?v=116" defer></script>
+<script src="js/02-state-view.js?v=116" defer></script>
+<script src="js/03-sketch.js?v=116" defer></script>
+<script src="js/04-sketch-tools.js?v=116" defer></script>
+<script src="js/05-kernel.js?v=116" defer></script>
+<script src="js/06-main.js?v=116" defer></script>
+<div id="verBadge" style="position:fixed;left:50%;bottom:4px;transform:translateX(-50%);font-size:9px;color:rgba(255,255,255,.28);pointer-events:none;z-index:2">v114 · Shapr3D Extrude Puro</div></body>
+</html>
