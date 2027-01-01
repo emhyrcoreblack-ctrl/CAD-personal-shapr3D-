@@ -11,6 +11,7 @@ Los archivos se ejecutan en este orden y comparten el ámbito global:
 | `js/03-sketch.js` | Puntos y handles, calculadora, intersecciones, recorte, filete, offset, restricciones y solver. |
 | `js/04-sketch-tools.js` | Gestos, modo boceto, barra contextual, tarjeta de propiedades, elementos, menús, exportación, inicio y ajustes. |
 | `js/05-kernel.js` | OpenCascade, sólidos B-Rep, malla, selección 3D, extrusión, booleanas, WebGL y respaldo Canvas. |
+| `js/07-items.js` | Gestor de elementos (Items): lista, filtros, carpetas, selección múltiple y menú contextual. Se carga después de `06-main.js`. |
 | `js/06-main.js` | Interfaz Shapr3D, carrusel de herramientas, enrutador de acciones e inicialización final. |
 
 ## Estado compartido principal
