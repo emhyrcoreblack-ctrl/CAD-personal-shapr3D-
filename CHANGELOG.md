@@ -1,5 +1,14 @@
 # Changelog
 
+## v124 · 1 de enero de 2027
+
+- La detección de aristas suaves ahora funciona aunque OpenCascade devuelva las líneas rectas con muchos puntos. Antes esas aristas se quedaban dibujadas como rayas, también en la miniatura.
+
+## v123 · 1 de enero de 2027
+
+- Los filetes hechos en el boceto ya se extruyen como arcos exactos: el programa reconoce los puntos que muestrean un círculo y los convierte en un arco verdadero.
+- Detección de aristas suaves más robusta: se basa en los triángulos vecinos de cada arista y no en la clasificación de caras planas.
+
 ## v122 · 1 de enero de 2027
 
 - Las miniaturas de la pantalla de inicio ahora muestran los sólidos del proyecto, con sus esquinas redondeadas.
