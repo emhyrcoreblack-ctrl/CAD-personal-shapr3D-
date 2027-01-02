@@ -522,3 +522,7 @@ body:not(.sk-mode) #menu { display: none !important; }
 #shapr-tool-pill{pointer-events:auto!important;cursor:pointer}
 #shapr-stat-bar,#stat,#editor:not(.sk-x) #hint2{display:none!important}
 .shapr-btn.dev,.shapr-btn-sm.dev{opacity:.35}
+/* Boceto: con herramienta activa se oculta la lista; el chip de la herramienta la termina */
+#menu.sk.sk-collapsed{display:none!important}
+.tchip{cursor:pointer;touch-action:manipulation}
+.tchip svg{flex:none}
