@@ -30,7 +30,7 @@ function typedPoints(s){
   case 'polygon':{add([s.cx,s.cy],'center','Centro');const vp=sample(s,48).pts;vp.forEach((p,i)=>{add(p,'end','Vértice');const q=vp[(i+1)%vp.length];add([(p[0]+q[0])/2,(p[1]+q[1])/2],'mid','Punto medio')});break}
   case 'slot':add([s.x1,s.y1],'end','Extremo');add([s.x2,s.y2],'end','Extremo');
     add([(s.x1+s.x2)/2,(s.y1+s.y2)/2],'mid','Punto medio');break;
-  case 'spline':case 'bspline':case 'poly':s.pts.forEach(p=>add(p,'end','Punto'));break;
+  case 'spline':case 'bspline':case 'poly':{const sk2=s.type==='poly'?polyArcInner(s.pts):null;s.pts.forEach((p,i)=>{if(sk2&&sk2.has(i))return;add(p,'end','Punto')});break}
   }
   return out;
 }
@@ -146,7 +146,7 @@ function handlesOf(sh){
     else P([sh.cx+Math.cos(sh.rot||0)*sh.r,sh.cy+Math.sin(sh.rot||0)*sh.r],(s,o,a,b)=>{s.r=Math.max(.5,Math.hypot(a-s.cx,b-s.cy));s.rot=Math.atan2(b-s.cy,a-s.cx)});
     break}
   case 'slot':P([sh.x1,sh.y1],(s,o,a,b)=>{s.x1=a;s.y1=b});P([sh.x2,sh.y2],(s,o,a,b)=>{s.x2=a;s.y2=b});break;
-  case 'spline':case 'bspline':case 'poly':sh.pts.forEach((q,k)=>P(q.slice(),(s,o,a,b)=>{s.pts[k]=[a,b]}));break;
+  case 'spline':case 'bspline':case 'poly':{const hid=sh.type==='poly'?polyArcInner(sh.pts):null;sh.pts.forEach((q,k)=>{if(hid&&hid.has(k))return;P(q.slice(),(s,o,a,b)=>{s.pts[k]=[a,b]})});break}
   }
   return H;
 }
@@ -681,9 +681,18 @@ function addDimAt(a,b){
   sk.dims=sk.dims||[];
   const tol=14*mmpp();
   let kp=null,bd=tol;
-  sk.shapes.forEach(s=>{if(s.hidden)return;const pts=s.type==='circle'?[[s.cx,s.cy]]:keyPointsOf(s);pts.forEach((p,i)=>{const d=Math.hypot(p[0]-a,p[1]-b);if(d<bd){bd=d;kp={sid:s.id,idx:i,p}}})});
+  sk.shapes.forEach(s=>{if(s.hidden)return;const pts=s.type==='circle'?[[s.cx,s.cy]]:keyPointsOf(s);pts.forEach((p,i)=>{if(!dimStart&&s.type==='line'&&i===2)return;const d=Math.hypot(p[0]-a,p[1]-b);if(d<bd){bd=d;kp={sid:s.id,idx:i,p}}})});
   if(dimStart){
-    if(!kp||kp.sid===dimStart.sid){toast('Toca un punto de otra forma');return}
+    if(!kp){ // punto a línea (también separa líneas paralelas)
+      const ln=sk.shapes.find(s=>!s.hidden&&s.type==='line'&&s.id!==dimStart.sid&&distSeg(a,b,[s.x1,s.y1],[s.x2,s.y2])<tol*1.4);
+      if(ln){
+        const d={id:uid(),k:'pair',r1:[dimStart.sid,dimStart.idx],r2:[ln.id,'L',dimStart.sid,dimStart.idx],off:0};
+        dimStart=null;snapMark=null;sk.dims.push(d);checkpoint();refresh();
+        setTimeout(()=>{const h=dimHits.find(x=>x.d===d);if(h)editDim(h)},80);return;
+      }
+    }
+    const same=kp&&kp.sid===dimStart.sid;
+    if(!kp||(same&&(kp.idx===dimStart.idx||sk.shapes.find(s=>s.id===kp.sid).type!=='rect'))){toast('Toca otro punto');return}
     const first=dimStart,A=first.p,B=kp.p;dimStart=null;snapMark=null;
     if(Math.hypot(B[0]-A[0],B[1]-A[1])<.01){toast('Los puntos coinciden');return}
     const d={id:uid(),k:'pair',r1:[first.sid,first.idx],r2:[kp.sid,kp.idx],off:36*mmpp()};
@@ -1399,14 +1408,6 @@ function kTap(a,b){
   if(!r)return;
   if(cref.some(q=>q.sid===r.sid&&q.k===r.k))return;
   cref.push(r);
-  if(false){
-    const s0=sk.shapes.find(x=>x.id===cref[0].sid),s1=sk.shapes.find(x=>x.id===cref[1].sid);
-    if(s0&&s1&&s1.type==='line'&&s0.id!==s1.id){
-      if(s0.type!=='line'){const r0=cref[0].sid,r1=cref[1].sid;cref=[];symCopy(r0,r1);return}
-      const r0=cref[0].sid,r1=cref[1].sid;
-      symTimer=setTimeout(()=>{if(cref.length===2&&cref[0].sid===r0&&cref[1].sid===r1){cref=[];symCopy(r0,r1)}},1300);
-    }
-  }
   if(cref.length>=KNEED[sub]){const refs=cref;cref=[];applyK(sub,refs)}
   draw();
 }

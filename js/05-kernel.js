@@ -70,6 +70,12 @@ function loadKernelScript(src){
   });
 }
 let kernelPromise=null;
+/* Usa la copia local de vendor/ si el servidor la tiene; si no, queda el CDN. */
+async function localLib(file){
+  if(!location.protocol.startsWith('http'))return null;
+  const u=new URL('vendor/'+file,location.href).href;
+  try{return (await fetch(u,{method:'HEAD'})).ok?u:null}catch(e){return null}
+}
 async function loadKernelInit(){
   try{
     const mod=await import(CADK.jsUrl);
@@ -86,6 +92,8 @@ function initCadKernel(){
   kernelPromise=(async()=>{
     try{
       CADK.status='loading';CADK.message='Descargando OpenCascade.js…';renderSettings();
+      const js=await localLib('opencascade.full.js'),wasm=await localLib('opencascade.full.wasm');
+      if(js&&wasm){CADK.jsUrl=js;CADK.wasmUrl=wasm;CADK.base=new URL('.',js).href}
       const init=await loadKernelInit();
       if(typeof init!=='function')throw new Error('La build descargada no expone una función de inicialización');
       CADK.message='Descargando WebAssembly (puede tardar)…';renderSettings();
@@ -189,8 +197,8 @@ function circ3(a,b,c){
   const ux=(a2*(b[1]-c[1])+b2*(c[1]-a[1])+c2*(a[1]-b[1]))/d,uy=(a2*(c[0]-b[0])+b2*(a[0]-c[0])+c2*(b[0]-a[0]))/d;
   return {cx:ux,cy:uy,r:Math.hypot(a[0]-ux,a[1]-uy)};
 }
-/* Recupera arcos exactos de un polígono cuyos puntos muestrean círculos (filetes del boceto) */
-function polyToSegs(pts){
+/* Detecta tramos de un polígono cuyos puntos muestrean un círculo (filetes del boceto) */
+function polyArcRuns(pts){
   const n=pts.length;if(n<6)return null;
   const P=i=>pts[((i%n)+n)%n];
   const T=[];for(let i=0;i<n;i++)T.push(circ3(P(i-1),P(i),P(i+1)));
@@ -214,7 +222,19 @@ function polyToSegs(pts){
     }
     cnt+=L;i=j+1;
   }
-  if(!runs.length)return null;
+  return runs.length?{n,P,edgeArc,runs}:null;
+}
+/* Índices de puntos interiores de arcos: no se muestran como nodos en el boceto */
+function polyArcInner(pts){
+  const out=new Set();let R=null;
+  try{R=polyArcRuns(pts)}catch(e){}
+  if(!R)return out;
+  R.runs.forEach(r=>{for(let e=r.first+1;e<=r.last;e++)out.add(((e%R.n)+R.n)%R.n)});
+  return out;
+}
+function polyToSegs(pts){
+  const R=polyArcRuns(pts);if(!R)return null;
+  const {n,P,edgeArc}=R;
   const S=[];
   let k0=-1;for(let e=0;e<n;e++){if(edgeArc[e]!==edgeArc[(e-1+n)%n]){k0=e;break}}
   if(k0<0)return null;
@@ -1108,7 +1128,7 @@ const GLV={on:false,loading:false,err:'',T:null,r:null,scene:null,cam3:null,objs
 async function glInit(){
   if(GLV.on||GLV.loading)return;GLV.loading=true;
   try{
-    const T=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
+    const T=await import(await localLib('three.module.js')||'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
     const cvg=$('#gl'),r=new T.WebGLRenderer({canvas:cvg,antialias:true,alpha:true});
     r.setPixelRatio(dpr);r.setSize(W||1,H||1,false);r.setClearColor(0x000000,0);
     const scene=new T.Scene(),cam3=new T.PerspectiveCamera(45,1,1,1000);

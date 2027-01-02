@@ -1,5 +1,29 @@
 # Changelog
 
+## v130 · 1 de enero de 2027
+
+- OpenCascade y Three.js se cargan desde `vendor/` (con CDN de respaldo).
+- Corregido: STL, OBJ y GLB no incluían los sólidos extruidos.
+- Prueba automática del 3D en `tests/test_3d.py`.
+
+## v129 · 1 de enero de 2027
+
+- Cota de punto a línea (sirve para separar líneas paralelas).
+- Pruebas automáticas de cotas en `tests/test_cotas.py`.
+
+## v128 · 1 de enero de 2027
+
+- Cota: tocar el centro de una línea acota su largo (antes iniciaba una cota entre puntos).
+- Cota entre dos esquinas del mismo rectángulo.
+- Eliminado código muerto que llamaba a una función inexistente (symCopy).
+- Corregido el número de versión visible.
+- Aviso cuando el navegador no puede guardar el proyecto.
+
+## v127 · 1 de enero de 2027
+
+- Boceto: al seleccionar un contorno con esquinas redondeadas ya no aparece un nodo por cada punto del arco. Solo se muestran los extremos de cada arco y los vértices reales.
+- Lo mismo aplica a los puntos de imán (snap) del contorno.
+
 ## v126 · 1 de enero de 2027
 
 - Miniatura y vista de respaldo Canvas: las aristas ocultas detrás del sólido ya no se dibujan. Se usa un buffer de profundidad, así el cuerpo se ve macizo y no como una jaula de alambre.

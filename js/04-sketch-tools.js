@@ -747,10 +747,25 @@ $('#pname').oninput=e=>{if(project){project.name=e.target.value||'Sin título';m
 function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
 const safe=n=>(n||'proyecto').replace(/[^a-z0-9áéíóúñ_-]+/gi,'-').toLowerCase();
 let STL_SEGS=600;
+/* Triángulos de los cuerpos visibles: heredados (bodies) y sólidos B-Rep (solids). */
+function exportParts(){
+  const out=project.bodies.filter(b=>b.visible!==false).map(b=>({name:b.name,tris:geoTris(bodyGeo(b,STL_SEGS))}));
+  (project.solids||[]).filter(b=>b.visible!==false&&SB[b.id]).forEach(b=>{
+    const tris=[],v=(q,o)=>[q[o],q[o+1],q[o+2]];
+    SB[b.id].mesh.faces.forEach(fc=>{for(let i=0;i<fc.n;i++){
+      const o=i*9,p=[v(fc.pos,o),v(fc.pos,o+3),v(fc.pos,o+6)];
+      const a=p[1].map((x,k)=>x-p[0][k]),c=p[2].map((x,k)=>x-p[0][k]);
+      const m=[a[1]*c[2]-a[2]*c[1],a[2]*c[0]-a[0]*c[2],a[0]*c[1]-a[1]*c[0]],l=Math.hypot(...m)||1,fn=m.map(x=>x/l);
+      tris.push({p,fn,n:[v(fc.vn,o),v(fc.vn,o+3),v(fc.vn,o+6)]});
+    }});
+    out.push({name:b.name,tris});
+  });
+  return out;
+}
 function exportSTL(){
-  const bs=project.bodies.filter(b=>b.visible!==false);if(!bs.length)return toast('No hay cuerpos para exportar');
+  const bs=exportParts();if(!bs.length)return toast('No hay cuerpos para exportar');
   let t='solid cad_personal\n',n=0;
-  bs.forEach(b=>{geoTris(bodyGeo(b,STL_SEGS)).forEach(tr=>{
+  bs.forEach(b=>{b.tris.forEach(tr=>{
     t+=`facet normal ${tr.fn[0].toFixed(5)} ${tr.fn[1].toFixed(5)} ${tr.fn[2].toFixed(5)}\n outer loop\n`;
     tr.p.forEach(p=>{t+=`  vertex ${p[0].toFixed(4)} ${p[1].toFixed(4)} ${p[2].toFixed(4)}\n`});
     t+=' endloop\nendfacet\n';n++;
@@ -760,9 +775,9 @@ function exportSTL(){
 }
 function meshData(){
   const out=[],cp=p=>[p[0]*.001,p[2]*.001,-p[1]*.001],cn=v=>[v[0],v[2],-v[1]];
-  project.bodies.filter(b=>b.visible!==false).forEach(b=>{
+  exportParts().forEach(b=>{
     const pos=[],nor=[],idx=[];
-    geoTris(bodyGeo(b,STL_SEGS)).forEach(t=>{
+    b.tris.forEach(t=>{
       const base=pos.length/3;
       t.p.forEach((p,i)=>{pos.push(...cp(p));nor.push(...cn(t.n[i]))});
       idx.push(base,base+1,base+2);

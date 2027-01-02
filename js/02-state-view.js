@@ -18,12 +18,19 @@ function showUndo(msg,fn,ms=5000){
   $('#undoBtn').onclick=()=>{clearTimeout(b._t);b.classList.remove('on');fn()};
   clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove('on'),ms);
 }
-function save(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){console.error(e);if(typeof toast==='function')toast('No se pudo guardar. Exporta el proyecto a JSON',5000,true)}}
 function mark(){if(!project)return;project.updated=Date.now();save()}
 function snapshot(){return JSON.stringify({sketches:project.sketches,bodies:project.bodies,solids:project.solids||[],folders:project.folders||[],fseq:project.fseq||1,seq:project.seq})}
 function checkpoint(){
   hist=hist.slice(0,hi+1);hist.push(snapshot());if(hist.length>80)hist.shift();hi=hist.length-1;mark();
+  scheduleThumb();
 }
+let thumbTimer=0;
+function refreshThumb(){
+  if(!project||M3.ts||sketching||!$('#editor').classList.contains('on'))return;
+  try{project.thumb=makeThumb(project);save()}catch(e){console.warn('Miniatura:',e)}
+}
+function scheduleThumb(){clearTimeout(thumbTimer);thumbTimer=setTimeout(refreshThumb,1200)}
 function applySnap(s){
   const d=JSON.parse(s);project.sketches=d.sketches;project.bodies=d.bodies;project.seq=d.seq;project.solids=d.solids||[];project.fseq=d.fseq||1;project.folders=d.folders||[];rebuildAll();
   sel=null;sels=[];if(sketching&&!project.sketches.find(k=>k.id===sketching))exitSketch(true);
@@ -407,6 +414,5 @@ function onTap(x,y){
 }
 /* ---------- geometría de boceto: puntos, handles, transformaciones ---------- */
 
-document.addEventListener('visibilitychange',()=>{
-  if(document.hidden&&project&&!M3.ts&&!sketching){try{project.thumb=makeThumb(project);mark()}catch(e){}}
-});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)refreshThumb()});
+window.addEventListener('pagehide',refreshThumb);

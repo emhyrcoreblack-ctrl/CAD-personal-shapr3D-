@@ -537,10 +537,21 @@ function shapeDims(sh,off){
   }
   return out;
 }
-function refPoint(sk,r){const s=sk.shapes.find(x=>x.id===r[0]);if(!s)return null;const kp=keyPointsOf(s);return kp[r[1]]||null}
+function refPoint(sk,r){const s=sk.shapes.find(x=>x.id===r[0]);if(!s)return null;
+  if(r[1]==='L'){ // pie de la perpendicular desde el punto [r[2],r[3]] sobre la recta
+    const p=refPoint(sk,[r[2],r[3]]);if(!p||s.type!=='line')return null;
+    const dx=s.x2-s.x1,dy=s.y2-s.y1,t=((p[0]-s.x1)*dx+(p[1]-s.y1)*dy)/(dx*dx+dy*dy||1);
+    return [s.x1+dx*t,s.y1+dy*t];
+  }
+  const kp=keyPointsOf(s);return kp[r[1]]||null}
 function setPairDist(sk,d,v){
   const a=refPoint(sk,d.r1),b=refPoint(sk,d.r2),s2=sk.shapes.find(x=>x.id===d.r2[0]);if(!a||!b||!s2)return;
   const l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,u=[(b[0]-a[0])/l,(b[1]-a[1])/l],nv=Math.max(.01,v);
+  if(d.r1[0]===d.r2[0]&&s2.type==='rect'){
+    // dos puntos del mismo rectángulo: redimensionar, no trasladar
+    const k=nv/l,kx=Math.abs(b[0]-a[0])>1e-6?k:1,ky=Math.abs(b[1]-a[1])>1e-6?k:1;
+    replaceShape(sk,mapShape(s2,(x,y)=>[a[0]+(x-a[0])*kx,a[1]+(y-a[1])*ky],{aa:true}));return;
+  }
   const dx=a[0]+u[0]*nv-b[0],dy=a[1]+u[1]*nv-b[1];
   replaceShape(sk,mapShape(s2,(x,y)=>[x+dx,y+dy],{aa:true}));
 }
