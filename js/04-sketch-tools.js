@@ -367,7 +367,10 @@ const SKORDER=[
   ['k_set','Restricciones','Ajustes'],['k_par','Paralela',''],['k_perp','Perpendicular',''],['k_tan','Tangente',''],['k_coin','Coincidente',''],['k_mid','Punto medio',''],['k_conc','Concéntrico',''],['k_hv','Horizontal/Vertical',''],['k_eq','Igual',''],['k_sym','Simetría',''],['k_disc','Desconectar',''],['k_lock','Bloquear',''],['constr','Construcción','Alternar']
 ];
 function renderMenu(){
-  const m=$('#menu'),key=sketching?`sk:${sub}:${isolate}:${autoOn}:${hi>0}:${hi<hist.length-1}`:'m3';
+  const m=$('#menu');
+  /* con una herramienta activa se oculta la lista; al tocar su chip vuelve a salir completa */
+  m.classList.toggle('sk-collapsed',!!sketching&&sub!=='select');
+  const key=sketching?`sk:${sub}:${isolate}:${autoOn}:${hi>0}:${hi<hist.length-1}`:'m3';
   if(key===menuKey)return;
   const sc=m.scrollTop;menuKey=key;
   if(!sketching){m.classList.remove('sk');m.classList.add('m3');m.innerHTML='';return}
@@ -449,7 +452,7 @@ function renderSkBar(){
   const fv=(k,o={})=>o.int?String(opts[k]):(o.u===undefined?fc(opts[k])+' cm':`${+(+opts[k]).toFixed(3)} ${o.u}`.trim());
   const optc=(l,k,o={})=>add(`${l} <b>${fv(k,o)}</b>`,'ochip',el=>openCalc({anchor:el,value:opts[k],unit:o.u??'mm',int:o.int,min:o.min,onOk:v=>{opts[k]=v;if(k==='dy'){CURSOR.dy=v;saveCursor()}refresh()}}));
   const tog=(l,k)=>add(l,'ochip'+(opts[k]?' on':''),()=>{opts[k]=!opts[k];refresh()});
-  if(sub!=='select'&&sub!=='fillet'&&sub!=='chamfer')add(NAMES[sub]||'','tchip',()=>{});
+  if(sub!=='select')add((NAMES[sub]||sub)+'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>','tchip',()=>chooseTool('select')).title='Terminar esta herramienta';
   if(DRAW_TOOLS.includes(sub))add('Auto-restricciones '+(autoOn?'sí':'no'),'ochip'+(autoOn?' on':''),()=>{autoOn=!autoOn;refresh()});
   switch(sub){
   case 'polygon':optc('Lados','polyN',{int:true,min:3,u:''});[[3,'△ 3'],[4,'□ 4'],[5,'⬠ 5'],[6,'⬡ 6'],[8,'8']].forEach(([n,l])=>add(l,'ochip'+(opts.polyN===n?' on':''),()=>{opts.polyN=n;const ps=selShape();if(ps&&ps.type==='polygon'){ps.n=n;checkpoint()}refresh()}));break;
@@ -479,9 +482,10 @@ function renderSkBar(){
     break}
   case 'spline':add('Terminar','ochip pri',()=>finishSpline(false));add('Cerrar','ochip',()=>finishSpline(true));break;
   }
-  if(sub==='polygon'||sub==='polygonc')row.innerHTML='';
+  const onlyChip=()=>[...row.children].forEach(x=>{if(!x.classList.contains('tchip'))x.remove()});
+  if(sub==='polygon'||sub==='polygonc')onlyChip();
   if(sub==='offset'){
-    row.innerHTML='';
+    onlyChip();
     add('Contorno (Loop)','ochip'+(offMode==='loop'?' on':''),()=>{offMode='loop';if(offPick){offPick=null;refresh()}else refresh()});
     add('Individual (Single)','ochip'+(offMode==='single'?' on':''),()=>{offMode='single';if(offPick){offPick=null;refresh()}else refresh()});
   }
